@@ -27,6 +27,12 @@ type SpatialReference struct {
 	cval C.OGRSpatialReferenceH
 }
 
+// IsNull returns true when the SpatialReference has no underlying GDAL object
+// (e.g. when the CRS could not be parsed from the dataset).
+func (sr SpatialReference) IsNull() bool {
+	return sr.cval == nil
+}
+
 // Create a new SpatialReference
 func CreateSpatialReference(wkt string) SpatialReference {
 	cString := C.CString(wkt)
@@ -1174,6 +1180,12 @@ func CreateCoordinateTransform(
 ) CoordinateTransform {
 	ct := C.OCTNewCoordinateTransformation(source.cval, dest.cval)
 	return CoordinateTransform{ct}
+}
+
+// IsNull returns true when the CoordinateTransform has no underlying GDAL object
+// (e.g. when CreateCoordinateTransform failed due to a null source or target SRS).
+func (ct CoordinateTransform) IsNull() bool {
+	return ct.cval == nil
 }
 
 // Destroy CoordinateTransform
