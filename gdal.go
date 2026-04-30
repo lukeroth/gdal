@@ -2146,6 +2146,7 @@ func VSIFReadL(nSize, nCount int, file VSILFILE) []byte {
 	return data
 }
 
+// TODO: actually use the options. Currently they are not used
 func ReprojectImage(
 	srcDs, destDs Dataset,
 	srcWkt, destWkt string,
@@ -2173,4 +2174,14 @@ func ReprojectImage(
 		unsafe.Pointer(nil),
 		nil,
 	)).Err()
+}
+
+func SetPROJSearchPaths(paths []string) {
+	cPaths := make([]*C.char, len(paths)+1)
+	for i, p := range paths {
+		cPaths[i] = C.CString(p)
+		defer C.free(unsafe.Pointer(cPaths[i]))
+	}
+	cPaths[len(paths)] = nil
+	C.OSRSetPROJSearchPaths(&cPaths[0])
 }
