@@ -2185,3 +2185,20 @@ func SetPROJSearchPaths(paths []string) {
 	cPaths[len(paths)] = nil
 	C.OSRSetPROJSearchPaths(&cPaths[0])
 }
+
+func GetPROJSearchPaths() []string {
+	p := C.OSRGetPROJSearchPaths()
+
+	var strings []string
+	q := uintptr(unsafe.Pointer(p))
+	for {
+		p = (**C.char)(unsafe.Pointer(q))
+		if p == nil || *p == nil {
+			break
+		}
+		strings = append(strings, C.GoString(*p))
+		q += unsafe.Sizeof(q)
+	}
+
+	return strings
+}
